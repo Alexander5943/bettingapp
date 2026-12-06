@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Matchanalys">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Matchanalys</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--txt:#e7ecf5;--mut:#8a97b0;--line:#25314d;
+--h:#4f8cff;--d:#9aa6bd;--a:#ff8a4c;--good:#2ecc8f;--bad:#ff5c6c;--warn:#ffc24b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(11,18,32,.95);backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}
+.sub{color:var(--mut);font-size:12px}
+main{padding:12px;max-width:760px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0e1628;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0 8px;font-size:12px}
+nav button b{display:block;font-size:20px;line-height:1.1}
+nav button.on{color:var(--txt)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:20px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--h);border-color:var(--h)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.meta{color:var(--mut);font-size:12px}
+.teams{font-weight:600;font-size:16px;margin:4px 0}
+.teams small{color:var(--mut);font-weight:400}
+.form{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:1px}
+.form .V{color:var(--good)}.form .O{color:var(--d)}.form .F{color:var(--bad)}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:11px;font-weight:600;margin-top:6px}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;min-width:0;white-space:nowrap}
+.bh{background:var(--h)}.bd{background:#56607a}.ba{background:var(--a)}
+.lbl{font-size:11px;color:var(--mut);margin-top:6px}
+.mk{height:6px;opacity:.75;margin-top:3px}
+.badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600}
+.bv{background:rgba(46,204,143,.15);color:var(--good);border:1px solid rgba(46,204,143,.4)}
+.bw{background:rgba(255,194,75,.12);color:var(--warn);border:1px solid rgba(255,194,75,.35)}
+.bb{background:rgba(255,92,108,.12);color:var(--bad);border:1px solid rgba(255,92,108,.35)}
+.bn{background:var(--card2);color:var(--mut)}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px;list-style:none}
+details summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.kpi{background:var(--card2);border-radius:10px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:17px}.kpi span{font-size:11px;color:var(--mut)}
+ul.ins{padding-left:0;list-style:none;margin:8px 0 0}
+ul.ins li{padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px}
+.num{text-align:right;white-space:nowrap}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+h2{font-size:16px;margin:16px 0 8px}
+p.help{color:var(--mut);font-size:13px;margin:4px 0 10px}
+input[type=search]{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 12px;font-size:15px;margin-bottom:6px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:40px 0}
+.hl{border-color:var(--warn)}
+svg.eq{width:100%;height:140px;background:var(--card2);border-radius:10px}
+.warnbox{background:rgba(255,194,75,.08);border:1px solid rgba(255,194,75,.3);border-radius:12px;padding:10px 12px;font-size:13px;color:#f3dca6}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚽ Matchanalys</h1>
+  <div class="sub" id="upd">Laddar …</div>
+</header>
+<main id="app"></main>
+<nav>
+  <button data-tab="matches" class="on"><b>📅</b>Matcher</button>
+  <button data-tab="patterns"><b>🔍</b>Mönster</button>
+  <button data-tab="facit"><b>📊</b>Facit</button>
+  <button data-tab="about"><b>ℹ️</b>Om</button>
+</nav>
+<script>
+const S = {tab:"matches", league:"ALL", onlyValue:false, q:"", pred:null, bt:null, pat:null};
+const pct = x => x==null ? "–" : Math.round(x*100)+"%";
+const sgn = x => x==null ? "–" : (x>0?"+":"")+(x*100).toFixed(1)+"%";
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DAYS = ["sön","mån","tis","ons","tor","fre","lör"];
+const fmtDate = d => {const t=new Date(d+"T12:00:00");return `${DAYS[t.getDay()]} ${t.getDate()}/${t.getMonth()+1}`};
+const form = f => `<span class="form">${[...(f||"")].map(c=>`<span class="${c}">${c}</span>`).join("")}</span>`;
+const LABELS = {elo_diff:"Styrkeskillnad (Elo)",elo_p_home:"Elo-chans hemmaseger",mkt_h:"Oddsets chans hemma",mkt_a:"Oddsets chans borta",mkt_d:"Oddsets chans oavgjort",
+odds_anom_h:"Hemmaodds jämfört med normalt",odds_anom_a:"Bortaodds jämfört med normalt",team_mkt_drift_h:"Hemmalagets odds mot senaste",team_mkt_drift_a:"Bortalagets odds mot senaste",
+derby:"Derby",ref_cards:"Domarens kortsnitt",h2h_home_pts:"Inbördes möten",elo_h:"Hemmalagets styrka",elo_a:"Bortalagets styrka"};
+const lab = f => LABELS[f] || f.replace(/^h_/,"Hemma: ").replace(/^a_/,"Borta: ")
+ .replace("ppg6","poäng/match (6)").replace("ppg3","poäng/match (3)").replace("gf6","gjorda mål (6)").replace("ga6","insläppta mål (6)")
+ .replace("sotf6","skott på mål (6)").replace("sota6","skott på mål emot (6)").replace("finish_luck","tur i avslut").replace("def_luck","tur i försvar")
+ .replace("vs_mkt8","resultat mot odds (8)").replace("venue_ppg","form hemma/borta").replace("rest","vilodagar").replace("days_next","dagar till nästa match")
+ .replace("next_opp_elo","nästa motståndares styrka").replace("gap_top","poäng till ledning").replace("gap_drop","poäng över strecket").replace("gap_cl","poäng mot CL-plats")
+ .replace("gap_eur","poäng mot Europaplats").replace("nothing","inget att spela för").replace("mot_drop","bottenstrid").replace("mot_title","titelstrid")
+ .replace("season_frac","del av säsongen").replace("promoted","nykomling").replace("streak","svit").replace("games14","matcher senaste 14 dgr").replace("pos","tabellplats");
+
+async function load(){
+  const get = async f => { try { const r = await fetch(`data/${f}?v=${Date.now()}`); return r.ok ? r.json() : null } catch(e){ return null } };
+  [S.pred,S.bt,S.pat] = await Promise.all([get("predictions.json"),get("backtest.json"),get("patterns.json")]);
+  const m = S.pred?.meta;
+  document.getElementById("upd").textContent = m ? `Uppdaterad ${m.updated} · ${m.history_matches.toLocaleString("sv")} matcher i träningen` : "Ingen data ännu – kör uppdateringen i GitHub";
+  render();
+}
+
+function bar(p, cls=""){
+  if(!p||p.h==null) return "";
+  return `<div class="bar ${cls}"><div class="bh" style="width:${p.h*100}%">${cls?"":pct(p.h)}</div><div class="bd" style="width:${p.d*100}%">${cls?"":pct(p.d)}</div><div class="ba" style="width:${p.a*100}%">${cls?"":pct(p.a)}</div></div>`;
+}
+
+function matchCard(m){
+  const v = m.value?.length ? m.value.map(x=>`<span class="badge bv">Spelvärde ${x.pick} @ ${x.odds} (${sgn(x.ev)})</span>`).join(" ") : "";
+  const warn = (m.insights||[]).some(t=>t.startsWith("⚠️"));
+  const pats = (m.patterns||[]).map(p=>{
+    const ok = p.bets?.length;
+    return `<li>${ok?"✅":"🔎"} <b>${esc(p.name)}</b>${ok? "<br><span class='meta'>Har hållit i test: "+p.bets.map(b=>`${esc(b.bet)} (${sgn(b.roi)} avkastning)`).join(", ")+"</span>" : "<br><span class='meta'>Mönstret har inte hållit i test – bara info.</span>"}</li>`}).join("");
+  const tab = m.table ? `<small>(${m.table.h[0]}:a, ${m.table.h[1]}p)</small>` : "";
+  const taba = m.table ? `<small>(${m.table.a[0]}:a, ${m.table.a[1]}p)</small>` : "";
+  return `<div class="card ${warn?"hl":""}">
+   <div class="row meta"><span>${esc(m.league_name)}</span><span class="sp"></span><span>${fmtDate(m.date)}</span></div>
+   <div class="teams">${esc(m.home)} ${tab}<br>${esc(m.away)} ${taba}</div>
+   <div class="row meta"><span>${form(m.form_h)}</span><span>–</span><span>${form(m.form_a)}</span><span class="sp"></span>${m.odds?`<span>Odds ${m.odds.h??"–"} · ${m.odds.d??"–"} · ${m.odds.a??"–"}</span>`:""}</div>
+   ${bar(m.model)}
+   <div class="lbl">AI-modellen${m.market?.h!=null?" · tunn rand = spelbolagens bedömning":""}</div>
+   ${m.market?.h!=null?bar(m.market,"mk"):""}
+   ${m.note?`<div class="lbl">${esc(m.note)}</div>`:""}
+   <div style="margin-top:8px">${v}</div>
+   <details><summary>Detaljer, mål, hörnor, kort${m.insights?.length?` · ${m.insights.length} insikter`:""}</summary>
+    ${m.goals?.xh!=null?`<div class="grid">
+      <div class="kpi"><b>${m.goals.xh} – ${m.goals.xa}</b><span>Väntade mål</span></div>
+      <div class="kpi"><b>${pct(m.goals.o25)}</b><span>Över 2,5 mål</span></div>
+      <div class="kpi"><b>${pct(m.goals.btts)}</b><span>Båda gör mål</span></div>
+      <div class="kpi"><b>${m.corners?.x??"–"}</b><span>Väntade hörnor</span></div>
+      <div class="kpi"><b>${pct(m.corners?.o95)}</b><span>Över 9,5 hörnor</span></div>
+      <div class="kpi"><b>${m.cards?.x??"–"} / ${pct(m.cards?.o45)}</b><span>Kort / över 4,5</span></div></div>`:""}
+    ${m.insights?.length?`<ul class="ins">${m.insights.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+    ${pats?`<div class="lbl" style="margin-top:10px">Mönster som passar matchen</div><ul class="ins">${pats}</ul>`:""}
+    ${m.referee?`<div class="lbl">Domare: ${esc(m.referee)}</div>`:""}
+   </details></div>`;
+}
+
+function renderMatches(){
+  const all = S.pred?.matches || [];
+  const leagues = [...new Map(all.map(m=>[m.league,m.league_name])).entries()];
+  let html = `<input type="search" placeholder="Sök lag …" value="${esc(S.q)}" oninput="S.q=this.value.toLowerCase();renderList()">
+   <div class="chips"><button class="chip ${S.league==="ALL"?"on":""}" onclick="S.league='ALL';render()">Alla</button>
+   ${leagues.map(([k,n])=>`<button class="chip ${S.league===k?"on":""}" onclick="S.league='${k}';render()">${esc(n)}</button>`).join("")}</div>
+   <label class="toggle"><input type="checkbox" ${S.onlyValue?"checked":""} onchange="S.onlyValue=this.checked;render()"> Visa bara matcher med spelvärde eller varning</label>
+   <div id="list" style="margin-top:10px"></div>`;
+  document.getElementById("app").innerHTML = html;
+  renderList();
+}
+function renderList(){
+  const all = S.pred?.matches || [];
+  const list = all.filter(m => (S.league==="ALL"||m.league===S.league) && (!S.onlyValue || m.value?.length || (m.insights||[]).some(t=>t.startsWith("⚠️")))
+     && (!S.q || (m.home+" "+m.away).toLowerCase().includes(S.q)));
+  document.getElementById("list").innerHTML = list.length ? list.map(matchCard).join("") : `<div class="empty">Inga matcher att visa.</div>`;
+}
+
+function verdictBadge(v){
+  const c = v==="Håller i test"?"bv":v==="Lovande men osäkert"?"bw":v==="Höll inte i test"?"bb":"bn";
+  return `<span class="badge ${c}">${esc(v)}</span>`;
+}
+function patRow(r){
+  const f=r.found, t=r.test||{};
+  return `<tr><td>${esc(r.bet)}<br>${verdictBadge(r.verdict)}</td><td class="num">${f.n}<br><span class="meta">${t.n??"–"}</span></td>
+   <td class="num">${pct(f.hit)} <span class="meta">mot ${pct(f.expected)}</span><br>${t.hit!=null?pct(t.hit)+` <span class="meta">mot ${pct(t.expected)}</span>`:"–"}</td>
+   <td class="num"><span class="${f.roi>0?"pos":"neg"}">${sgn(f.roi)}</span><br><span class="${t.roi>0?"pos":"neg"}">${sgn(t.roi)}</span></td></tr>`;
+}
+function renderPatterns(){
+  const p = S.pat; if(!p||!p.hypotheses){document.getElementById("app").innerHTML=`<div class="empty">Ingen mönsterdata ännu.</div>`;return}
+  const groups = {};
+  p.hypotheses.forEach(h=>(groups[h.pattern]=groups[h.pattern]||[]).push(h));
+  const head = `<table><tr><th>Spel</th><th class="num">Antal<br>hitta/test</th><th class="num">Träff<br>hitta/test</th><th class="num">Avkastning<br>hitta/test</th></tr>`;
+  let html = `<p class="help">Varje mönster hittas på säsongerna ${p.seasons[0]}–${p.split_season-1} och testas sedan på ${p.split_season}–${p.seasons[1]}, som det aldrig sett.
+  <b>"Mot"</b> = hur ofta oddsen sa att det skulle hända. Avkastning = vinst per insatt krona med snittoddset.</p>`;
+  Object.entries(groups).forEach(([name,rows],i)=>{
+    html += `<div class="card ${i===0?"hl":""}"><b>${esc(name)}</b>${head}${rows.map(patRow).join("")}</table></div>`;
+  });
+  html += `<h2>Automatisk sökning</h2><p class="help">AI:n testade ${p.auto_tested} kombinationer. ${p.auto_promising} såg starka ut när de hittades. ${p.auto_holding} höll också i testet.
+   Ju fler saker man testar, desto fler ser bra ut av ren slump – lita mest på de som håller i test med många matcher.</p>`;
+  html += `<div class="card">${head}${(p.auto||[]).map(r=>`<tr><td colspan="4" class="meta" style="border:0;padding-bottom:0">${esc(r.pattern)}</td></tr>`+patRow(r)).join("")}</table></div>`;
+  if(p.referees_most?.length){
+    html += `<h2>Domare och kort</h2><p class="help">Domare med minst 40 matcher. Kort per match jämfört med snittet.</p><div class="card"><table><tr><th>Flest kort</th><th class="num">Kort</th><th class="num">Mot snitt</th></tr>
+     ${p.referees_most.map(r=>`<tr><td>${esc(r.referee)} <span class="meta">(${r.matches})</span></td><td class="num">${r.cards}</td><td class="num pos">+${r.vs_avg}</td></tr>`).join("")}
+     <tr><th>Minst kort</th><th></th><th></th></tr>${p.referees_least.map(r=>`<tr><td>${esc(r.referee)} <span class="meta">(${r.matches})</span></td><td class="num">${r.cards}</td><td class="num neg">${r.vs_avg}</td></tr>`).join("")}</table></div>`;
+  }
+  document.getElementById("app").innerHTML = html;
+}
+
+function equity(arr){
+  if(!arr?.length) return "";
+  const w=600,h=140,min=Math.min(0,...arr),max=Math.max(0,...arr),sx=w/(arr.length-1||1),sy=v=>h-10-(v-min)/((max-min)||1)*(h-20);
+  const pts=arr.map((v,i)=>`${(i*sx).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+  return `<svg class="eq" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${sy(0)}" y2="${sy(0)}" stroke="#56607a" stroke-dasharray="4"/><polyline fill="none" stroke="${arr.at(-1)>=0?"#2ecc8f":"#ff5c6c"}" stroke-width="2" points="${pts}"/></svg>`;
+}
+function renderFacit(){
+  const r = S.bt?.report; if(!r||!r.matches){document.getElementById("app").innerHTML=`<div class="empty">Inget facit ännu.</div>`;return}
+  const better = r.logloss_model < r.logloss_market;
+  let html = `<p class="help">Så här hade AI:n gått om den hade använts säsong för säsong – utan att se framtiden. Det här är det ärliga provet.</p>
+   <div class="grid">
+    <div class="kpi"><b>${r.matches.toLocaleString("sv")}</b><span>Testade matcher</span></div>
+    <div class="kpi"><b>${pct(r.accuracy_model)}</b><span>Rätt 1X2 (AI)</span></div>
+    <div class="kpi"><b>${pct(r.accuracy_market)}</b><span>Rätt 1X2 (odds)</span></div>
+    <div class="kpi"><b>${r.value_bets??0}</b><span>Spelvärde-spel</span></div>
+    <div class="kpi"><b>${pct(r.value_hit)}</b><span>Träffade</span></div>
+    <div class="kpi"><b class="${r.value_roi>0?"pos":"neg"}">${sgn(r.value_roi)}</b><span>Avkastning</span></div></div>
+   <div class="card" style="margin-top:10px"><b>${better?"✅ AI:n slår oddsen något":"❌ AI:n slår inte oddsen ännu"}</b>
+    <p class="help">Precision (lägre är bättre): AI ${r.logloss_model.toFixed(4)} · spelbolagen ${r.logloss_market.toFixed(4)}.
+    AI:n blandas med oddsen: ${Math.round(r.blend_weight*100)} % AI, ${100-Math.round(r.blend_weight*100)} % odds.</p></div>
+   <h2>Vinst/förlust över tid (1 kr per spel)</h2>${equity(r.equity)}
+   <h2>Per liga</h2><div class="card"><table><tr><th>Liga</th><th class="num">Spel</th><th class="num">Avkastning</th></tr>
+   ${Object.entries(r.roi_by_league||{}).map(([k,v])=>`<tr><td>${esc(S.pred?.meta?.leagues?.[k]||k)}</td><td class="num">${v.bets}</td><td class="num ${v.roi>0?"pos":"neg"}">${sgn(v.roi)}</td></tr>`).join("")}</table></div>
+   <h2>Per säsong</h2><div class="card"><table><tr><th>Säsong</th><th class="num">Avkastning</th></tr>
+   ${Object.entries(r.roi_by_season||{}).map(([k,v])=>`<tr><td>${k}</td><td class="num ${v>0?"pos":"neg"}">${sgn(v)}</td></tr>`).join("")}</table></div>
+   <h2>Per spel</h2><div class="card"><table><tr><th>Tecken</th><th class="num">Spel</th><th class="num">Avkastning</th></tr>
+   ${Object.entries(r.roi_by_pick||{}).map(([k,v])=>`<tr><td>${k}</td><td class="num">${v.bets}</td><td class="num ${v.roi>0?"pos":"neg"}">${sgn(v.roi)}</td></tr>`).join("")}</table></div>
+   <h2>Viktigaste faktorerna</h2><div class="card"><table>${(r.importance||[]).map(x=>`<tr><td>${esc(lab(x.feature))}</td><td class="num">${(x.importance*1000).toFixed(2)}</td></tr>`).join("")}</table></div>
+   <h2>Mål, hörnor och kort</h2><div class="card"><table><tr><th></th><th class="num">AI fel (snitt)</th><th class="num">Gissa snittet</th></tr>
+   ${Object.entries(r.side_models||{}).map(([k,v])=>`<tr><td>${{hg:"Hemmamål",ag:"Bortamål",corners:"Hörnor",cards:"Kort"}[k]||k}</td><td class="num">${v.mae??"–"}</td><td class="num">${v.mae_naive??"–"}</td></tr>`).join("")}</table>
+   <p class="help">Om AI:ns fel är mindre än "gissa snittet" har den lärt sig något.</p></div>`;
+  document.getElementById("app").innerHTML = html;
+}
+
+function renderAbout(){
+  const m = S.pred?.meta || {};
+  document.getElementById("app").innerHTML = `
+  <div class="card"><b>Hur appen fungerar</b>
+  <p class="help">1. Varje dag hämtar GitHub nya resultat, odds och kommande matcher.<br>
+  2. AI:n räknar ut över 80 faktorer per match: form, styrka, tabelläge, motivation, derby, vila, nästa match, domare, odds jämfört med normalt och tur i avsluten.<br>
+  3. Den tränar på alla gamla matcher och testar sig själv på säsonger den inte sett.<br>
+  4. Den jämför sin bedömning med spelbolagens. Bara när den ser tydligt bättre chans än oddset visas "Spelvärde".</p></div>
+  <div class="card"><b>Data</b><p class="help">Ligor: ${Object.values(m.leagues||{}).join(", ")||"–"}<br>Säsonger: ${m.seasons?m.seasons.join("–"):"–"}<br>
+  Cuper (CL, EL, ECL): från ClubElo.<br>Skador: ${m.injuries_enabled?"på (API-Football)":"av – lägg in nyckeln APIFOOTBALL_KEY i GitHub för att slå på"}</p></div>
+  <div class="warnbox"><b>Viktigt att veta</b><br>Spelbolagens odds är mycket svåra att slå över tid. Även en bra modell förlorar ofta flera veckor i rad.
+  Titta på fliken Facit innan du litar på något. Spela bara för pengar du har råd att förlora. Behöver du stöd: <b>Stödlinjen.se, 020-81 91 00</b>.</div>`;
+}
+
+function render(){
+  ({matches:renderMatches,patterns:renderPatterns,facit:renderFacit,about:renderAbout})[S.tab]();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render();scrollTo(0,0)});
+load();
+</script>
+</body>
+</html>
