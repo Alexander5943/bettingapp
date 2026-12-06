@@ -29,6 +29,7 @@ jobs:
       - name: Hämta data
         env:
           APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
+          FOOTBALLDATA_KEY: ${{ secrets.FOOTBALLDATA_KEY }}
         run: python src/fetch.py
       - name: Träna AI och bygg sidan
         run: python src/build.py

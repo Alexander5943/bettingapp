@@ -37,6 +37,7 @@ def _get(url: str, retries: int = 3, **kw) -> requests.Response | None:
             r = requests.get(url, headers=HEADERS, timeout=30, **kw)
             STATUS["requests"][url] = r.status_code
             if r.status_code == 200:
+                r.encoding = "utf-8-sig"   # tar bort osynligt tecken (BOM) i början av filerna
                 return r
             print(f"  {url} -> {r.status_code}")
         except requests.RequestException as e:
@@ -154,7 +155,7 @@ def fetch_fixtures() -> pd.DataFrame:
             df = df[df["Div"].isin(MAIN_LEAGUES)]
             for code, g in df.groupby("Div"):
                 frames.append(normalise_main(g, code, None))
-    r = _get(f"{BASE_URL}/new_fixtures.csv")
+    r = _get(f"{BASE_URL}/new_league_fixtures.csv", retries=1) or _get(f"{BASE_URL}/new_fixtures.csv", retries=1)
     if r is not None:
         df = _read_csv(r.text.lstrip("\ufeff"))
         df.columns = [str(c).strip().lstrip("\ufeff") for c in df.columns]
@@ -173,10 +174,11 @@ def fetch_fixtures() -> pd.DataFrame:
 def fetch_clubelo() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Elo-tal för alla klubbar + alla kommande matcher (inkl. CL/EL/ECL och cuper)."""
     ratings, fixtures = pd.DataFrame(), pd.DataFrame()
-    r = _get(f"http://api.clubelo.com/{date.today().isoformat()}")
+    r = _get(f"https://api.clubelo.com/{date.today().isoformat()}", retries=1) or \
+        _get(f"http://api.clubelo.com/{date.today().isoformat()}", retries=1)
     if r is not None:
         ratings = _read_csv(r.text)
-    r = _get(CLUBELO_FIXTURES)
+    r = _get(CLUBELO_FIXTURES.replace("http://", "https://"), retries=1) or _get(CLUBELO_FIXTURES, retries=2)
     if r is not None:
         fx = _read_csv(r.text)
         STATUS["clubelo_columns"] = list(fx.columns)[:8]
@@ -191,6 +193,33 @@ def fetch_clubelo() -> tuple[pd.DataFrame, pd.DataFrame]:
             fixtures = fx[["Date", "Country", "Home", "Away", "p_home", "p_draw", "p_away"]].copy()
             fixtures["Date"] = pd.to_datetime(fixtures["Date"], errors="coerce")
     return ratings, fixtures
+
+
+def fetch_cups_fdorg() -> pd.DataFrame:
+    """Reserv för CL m.m. om ClubElo inte svarar: football-data.org (gratis nyckel FOOTBALLDATA_KEY)."""
+    key = os.environ.get("FOOTBALLDATA_KEY")
+    if not key:
+        return pd.DataFrame()
+    rows = []
+    for comp in ("CL", "EL", "ECL"):  # gratisnivån har CL; EL/ECL hoppas över om de inte ingår
+        try:
+            r = requests.get(f"https://api.football-data.org/v4/competitions/{comp}/matches",
+                             params={"status": "SCHEDULED,TIMED"}, headers={"X-Auth-Token": key}, timeout=30)
+            STATUS["requests"][f"football-data.org/{comp}"] = r.status_code
+            if r.status_code != 200:
+                continue
+            for mt in r.json().get("matches", []):
+                d = pd.to_datetime(mt["utcDate"]).tz_localize(None)
+                if (d - pd.Timestamp.utcnow().tz_localize(None)).days > 14:
+                    continue
+                rows.append({"Date": d.normalize(), "Country": comp,
+                             "Home": mt["homeTeam"].get("shortName") or mt["homeTeam"]["name"],
+                             "Away": mt["awayTeam"].get("shortName") or mt["awayTeam"]["name"],
+                             "p_home": None, "p_draw": None, "p_away": None})
+        except Exception as e:
+            STATUS["requests"][f"football-data.org/{comp}"] = str(e)[:200]
+        time.sleep(7)
+    return pd.DataFrame(rows)
 
 
 def fetch_injuries(fixtures: pd.DataFrame) -> dict:
@@ -238,6 +267,9 @@ if __name__ == "__main__":
     print(f"Kommande ligamatcher: {len(fx)}")
     ratings, cupfx = fetch_clubelo()
     print(f"ClubElo: {len(ratings)} lag, {len(cupfx)} kommande matcher")
+    if cupfx.empty:
+        cupfx = fetch_cups_fdorg()
+        print(f"football-data.org: {len(cupfx)} cupmatcher")
     inj = fetch_injuries(fx)
     hist.to_csv(RAW.parent / "history.csv", index=False)
     fx.to_csv(RAW.parent / "fixtures.csv", index=False)

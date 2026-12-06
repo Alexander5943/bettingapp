@@ -176,12 +176,13 @@ def main():
                 if t:
                     cup_near.setdefault(t, f"cupmatch mot {opp} {when:%d/%m}")
             cups.append({
-                "kind": "cup", "league": "CUP", "league_name": "Europacup / cup",
+                "kind": "cup", "league": "CUP",
                 "date": when.strftime("%Y-%m-%d"), "home": str(c.Home), "away": str(c.Away),
                 "model": {"h": _f(c.p_home), "d": _f(c.p_draw), "a": _f(c.p_away)},
                 "form_h": forms.get(h, ""), "form_a": forms.get(a, ""),
                 "insights": [f"🚑 {t} saknar {len(inj[t])} spelare" for t in (h, a) if t and inj.get(t)],
-                "note": "Sannolikheter från ClubElo (styrka över hela Europa).",
+                "league_name": {"CL": "Champions League", "EL": "Europa League", "ECL": "Conference League"}.get(str(c.Country), "Europacup / cup"),
+                "note": "Sannolikheter från ClubElo (styrka över hela Europa)." if pd.notna(c.p_home) else "Cupmatch – visas för att se risk för rotation i ligan.",
             })
 
     # Bara cupmatcher nära i tid räknas som "risk för rotation"
