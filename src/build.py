@@ -126,8 +126,9 @@ def main():
     if (DATA / "clubelo_fixtures.csv").exists():
         try:
             cupfx = pd.read_csv(DATA / "clubelo_fixtures.csv", parse_dates=["Date"])
-        except Exception:
-            pass
+            cupfx = cupfx[cupfx.Date >= pd.Timestamp.today().normalize()]
+        except Exception as e:
+            print("ClubElo-fil kunde inte läsas:", e)
 
     # Ta bort kommande matcher som redan finns i historiken
     if len(fx):
@@ -239,6 +240,10 @@ def main():
     (OUT / "predictions.json").write_text(json.dumps({"meta": meta, "matches": matches}, ensure_ascii=False))
     (OUT / "backtest.json").write_text(json.dumps({"meta": meta, "report": report}, ensure_ascii=False))
     (OUT / "patterns.json").write_text(json.dumps({"meta": meta, **pats}, ensure_ascii=False, default=float))
+    st = OUT / "status.json"
+    status = json.loads(st.read_text()) if st.exists() else {}
+    status["build"] = {"upcoming_league": int(len(up)), "cup_matches": len(cups), "fixtures_in": int(len(fx))}
+    st.write_text(json.dumps(status, ensure_ascii=False, indent=1, default=str))
     print(f"Klart: {len(matches)} kommande matcher, {report.get('value_bets', 0)} testade spel i historiken.")
 
 

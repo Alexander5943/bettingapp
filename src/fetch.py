@@ -20,6 +20,7 @@ from config import (APIFOOTBALL_LEAGUES, APIFOOTBALL_URL, BASE_URL, CLUBELO_FIXT
                     EXTRA_LEAGUES, FIRST_SEASON, MAIN_LEAGUES, RAW)
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (bettingapp; personal research)"}
+STATUS: dict = {"requests": {}}
 COLS = ["league", "season", "date", "home", "away", "hg", "ag", "hs", "as_", "hst", "ast",
         "hc", "ac", "hy", "ay", "hr", "ar", "referee", "odds_h", "odds_d", "odds_a",
         "close_h", "close_d", "close_a", "odds_o25", "odds_u25"]
@@ -34,10 +35,12 @@ def _get(url: str, retries: int = 3, **kw) -> requests.Response | None:
     for i in range(retries):
         try:
             r = requests.get(url, headers=HEADERS, timeout=30, **kw)
+            STATUS["requests"][url] = r.status_code
             if r.status_code == 200:
                 return r
             print(f"  {url} -> {r.status_code}")
         except requests.RequestException as e:
+            STATUS["requests"][url] = str(e)[:200]
             print(f"  {url} -> {e}")
         time.sleep(2 * (i + 1))
     return None
@@ -142,14 +145,19 @@ def fetch_fixtures() -> pd.DataFrame:
     frames = []
     r = _get(f"{BASE_URL}/fixtures.csv")
     if r is not None:
-        df = _read_csv(r.text.lstrip("﻿"))
+        df = _read_csv(r.text.lstrip("\ufeff"))
+        df.columns = [str(c).strip().lstrip("\ufeff") for c in df.columns]
+        STATUS["fixtures_columns"] = list(df.columns)[:12]
+        STATUS["fixtures_rows"] = len(df)
+        STATUS["fixtures_head"] = r.text[:300]
         if "Div" in df.columns:
             df = df[df["Div"].isin(MAIN_LEAGUES)]
             for code, g in df.groupby("Div"):
                 frames.append(normalise_main(g, code, None))
     r = _get(f"{BASE_URL}/new_fixtures.csv")
     if r is not None:
-        df = _read_csv(r.text.lstrip("﻿"))
+        df = _read_csv(r.text.lstrip("\ufeff"))
+        df.columns = [str(c).strip().lstrip("\ufeff") for c in df.columns]
         if "Country" in df.columns:
             df = df[df["Country"].str.strip() == "Sweden"]
             if len(df):
@@ -157,6 +165,7 @@ def fetch_fixtures() -> pd.DataFrame:
     if not frames:
         return pd.DataFrame(columns=COLS)
     fx = pd.concat(frames, ignore_index=True)
+    STATUS["fixtures_dates"] = [str(fx["date"].min()), str(fx["date"].max())] if len(fx) else []
     fx = fx[fx["date"] >= pd.Timestamp(date.today())]
     return fx.sort_values("date").reset_index(drop=True)
 
@@ -170,6 +179,8 @@ def fetch_clubelo() -> tuple[pd.DataFrame, pd.DataFrame]:
     r = _get(CLUBELO_FIXTURES)
     if r is not None:
         fx = _read_csv(r.text)
+        STATUS["clubelo_columns"] = list(fx.columns)[:8]
+        STATUS["clubelo_rows"] = len(fx)
         if len(fx):
             gd = [c for c in fx.columns if c.startswith("GD")]
             home_cols = [c for c in gd if c.startswith("GD>") or c.startswith("GD=") and int(c.split("=")[1]) > 0]
@@ -233,3 +244,9 @@ if __name__ == "__main__":
     ratings.to_csv(RAW.parent / "clubelo_ratings.csv", index=False)
     cupfx.to_csv(RAW.parent / "clubelo_fixtures.csv", index=False)
     (RAW.parent / "injuries.json").write_text(json.dumps(inj, ensure_ascii=False, indent=1))
+    STATUS.update({"history": len(hist), "fixtures": len(fx), "clubelo_teams": len(ratings),
+                   "clubelo_fixtures": len(cupfx), "injury_teams": len(inj),
+                   "time": datetime.utcnow().isoformat(timespec="minutes")})
+    out = RAW.parent.parent / "docs" / "data"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "status.json").write_text(json.dumps(STATUS, ensure_ascii=False, indent=1, default=str))
