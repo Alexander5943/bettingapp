@@ -10,12 +10,14 @@
   "https://www.football-data.co.uk/mmz4281/2627/E1.csv": 200,
   "https://www.football-data.co.uk/new/SWE.csv": 200,
   "https://www.football-data.co.uk/fixtures.csv": 200,
-  "https://www.football-data.co.uk/new_fixtures.csv": 404,
-  "http://api.clubelo.com/2026-12-06": "HTTPConnectionPool(host='api.clubelo.com', port=80): Max retries exceeded with url: /2026-12-06 (Caused by ConnectTimeoutError(<HTTPConnection(host='api.clubelo.com', port=80) at 0x73619b3b7470>, 'Con",
-  "http://api.clubelo.com/Fixtures": "HTTPConnectionPool(host='api.clubelo.com', port=80): Max retries exceeded with url: /Fixtures (Caused by ConnectTimeoutError(<HTTPConnection(host='api.clubelo.com', port=80) at 0x73619c849400>, 'Conne"
+  "https://www.football-data.co.uk/new_league_fixtures.csv": 200,
+  "https://api.clubelo.com/2026-12-06": "HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-06 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x73d852cca240>, ",
+  "http://api.clubelo.com/2026-12-06": "HTTPConnectionPool(host='api.clubelo.com', port=80): Max retries exceeded with url: /2026-12-06 (Caused by ConnectTimeoutError(<HTTPConnection(host='api.clubelo.com', port=80) at 0x73d854d353a0>, 'Con",
+  "https://api.clubelo.com/Fixtures": "HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /Fixtures (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x73d852c63aa0>, 'C",
+  "http://api.clubelo.com/Fixtures": "HTTPConnectionPool(host='api.clubelo.com', port=80): Max retries exceeded with url: /Fixtures (Caused by ConnectTimeoutError(<HTTPConnection(host='api.clubelo.com', port=80) at 0x73d852c61490>, 'Conne"
  },
  "fixtures_columns": [
-  "ï»¿Div",
+  "Div",
   "Date",
   "Time",
   "HomeTeam",
@@ -29,16 +31,20 @@
   "BFDA"
  ],
  "fixtures_rows": 164,
- "fixtures_head": "ï»¿Div,Date,Time,HomeTeam,AwayTeam,Referee,B365H,B365D,B365A,BFDH,BFDD,BFDA,BVH,BVD,BVA,BWH,BWD,BWA,PPH,PPD,PPA,SKBH,SKBD,SKBA,MaxH,MaxD,MaxA,AvgH,AvgD,AvgA,BFEH,BFED,BFEA,B365>2.5,B365<2.5,Max>2.5,Max<2.5,Avg>2.5,Avg<2.5,BFE>2.5,BFE<2.5,AHh,B365AHH,B365AHA,MaxAHH,MaxAHA,AvgAHH,AvgAHA,BFEAHH,BFEAHA,",
+ "fixtures_head": "Div,Date,Time,HomeTeam,AwayTeam,Referee,B365H,B365D,B365A,BFDH,BFDD,BFDA,BVH,BVD,BVA,BWH,BWD,BWA,PPH,PPD,PPA,SKBH,SKBD,SKBA,MaxH,MaxD,MaxA,AvgH,AvgD,AvgA,BFEH,BFED,BFEA,B365>2.5,B365<2.5,Max>2.5,Max<2.5,Avg>2.5,Avg<2.5,BFE>2.5,BFE<2.5,AHh,B365AHH,B365AHA,MaxAHH,MaxAHA,AvgAHH,AvgAHA,BFEAHH,BFEAHA,B36",
+ "fixtures_dates": [
+  "2026-12-04 00:00:00",
+  "2026-12-07 00:00:00"
+ ],
  "history": 46012,
- "fixtures": 0,
+ "fixtures": 29,
  "clubelo_teams": 0,
  "clubelo_fixtures": 0,
  "injury_teams": 0,
- "time": "2026-12-06T20:35",
+ "time": "2026-12-06T20:41",
  "build": {
-  "upcoming_league": 0,
+  "upcoming_league": 29,
   "cup_matches": 0,
-  "fixtures_in": 0
+  "fixtures_in": 29
  }
 }
