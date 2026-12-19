@@ -11,10 +11,10 @@
   "https://www.football-data.co.uk/new/SWE.csv": 200,
   "https://www.football-data.co.uk/fixtures.csv": 200,
   "https://www.football-data.co.uk/new_league_fixtures.csv": 200,
-  "https://api.clubelo.com/2026-12-19": "HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-19 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fa24026e210>, ",
-  "http://api.clubelo.com/2026-12-19": "HTTPConnectionPool(host='api.clubelo.com', port=80): Max retries exceeded with url: /2026-12-19 (Caused by ConnectTimeoutError(<HTTPConnection(host='api.clubelo.com', port=80) at 0x7fa24026ed50>, 'Con",
-  "https://api.clubelo.com/Fixtures": "HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /Fixtures (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fa2401ffa40>, 'C",
-  "http://api.clubelo.com/Fixtures": "HTTPConnectionPool(host='api.clubelo.com', port=80): Max retries exceeded with url: /Fixtures (Caused by ConnectTimeoutError(<HTTPConnection(host='api.clubelo.com', port=80) at 0x7fa240170b90>, 'Conne"
+  "https://api.clubelo.com/2026-12-19": "HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-19 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f6352468b00>, ",
+  "http://api.clubelo.com/2026-12-19": "HTTPConnectionPool(host='api.clubelo.com', port=80): Max retries exceeded with url: /2026-12-19 (Caused by ConnectTimeoutError(<HTTPConnection(host='api.clubelo.com', port=80) at 0x7f635246b800>, 'Con",
+  "https://api.clubelo.com/Fixtures": "HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /Fixtures (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f635236dd60>, 'C",
+  "http://api.clubelo.com/Fixtures": "HTTPConnectionPool(host='api.clubelo.com', port=80): Max retries exceeded with url: /Fixtures (Caused by ConnectTimeoutError(<HTTPConnection(host='api.clubelo.com', port=80) at 0x7f635243af90>, 'Conne"
  },
  "fixtures_columns": [
   "Div",
@@ -41,7 +41,7 @@
  "clubelo_teams": 0,
  "clubelo_fixtures": 0,
  "injury_teams": 0,
- "time": "2026-12-19T10:52",
+ "time": "2026-12-19T19:11",
  "build": {
   "upcoming_league": 62,
   "cup_matches": 0,
